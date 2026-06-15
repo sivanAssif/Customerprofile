@@ -9,6 +9,8 @@ export default defineConfig({
     path: "prisma/migrations",
   },
   datasource: {
-    url: process.env["DATABASE_URL"],
+    // למיגרציות עדיף חיבור ישיר (unpooled). אינטגרציית Neon ב-Vercel מספקת
+    // DATABASE_URL_UNPOOLED; מקומית/אחרת נופלים חזרה ל-DATABASE_URL.
+    url: process.env["DATABASE_URL_UNPOOLED"] ?? process.env["DATABASE_URL"],
   },
 });
