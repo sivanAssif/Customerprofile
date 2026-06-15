@@ -1,7 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 3100;
-const baseURL = `http://localhost:${PORT}`;
+// אם PROD_BASE_URL מוגדר — מריצים מול הסביבה החיה (בלי webServer מקומי).
+const PROD = process.env.PROD_BASE_URL;
+const baseURL = PROD ?? `http://localhost:${PORT}`;
 
 export default defineConfig({
   testDir: "./e2e",
@@ -17,11 +19,13 @@ export default defineConfig({
     trace: "on-first-retry",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  webServer: {
-    // דורש ש-Postgres המקומי ירוץ (npm run db:dev) — ה-E2E מניח DB מאוכלס (npm run db:seed)
-    command: `npm run dev -- -p ${PORT}`,
-    url: `${baseURL}/login`,
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+  webServer: PROD
+    ? undefined
+    : {
+        // דורש ש-Postgres המקומי ירוץ (npm run db:dev) — ה-E2E מניח DB מאוכלס (npm run db:seed)
+        command: `npm run dev -- -p ${PORT}`,
+        url: `${baseURL}/login`,
+        reuseExistingServer: !process.env.CI,
+        timeout: 120_000,
+      },
 });
