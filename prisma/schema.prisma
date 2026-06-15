@@ -1,0 +1,251 @@
+// פרופיל לקוח — מחזור חיי לקוח סיטונאי ב-TravelBooster
+// הגדרות השלבים/הצעדים/הטמפלייט חיות ב-src/lib/lifecycle.config.ts (מקור אמת אחד).
+// ה-DB שומר רק את המצב הפרטני לכל לקוח.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  PM
+  PRODUCT
+  DEV
+  QA
+  SUPPORT
+  CSM
+  MANAGEMENT
+}
+
+enum StageStatus {
+  not_started
+  in_progress
+  completed
+}
+
+enum StepStatusValue {
+  pending
+  in_progress
+  done
+  na
+}
+
+enum EntryStatus {
+  pending
+  confirmed
+  na
+}
+
+enum AssetType {
+  GUIDE
+  RECORDING
+  FAQ
+  PAGE
+}
+
+enum ApprovalDecision {
+  approve
+  reject
+}
+
+model User {
+  id           String     @id @default(cuid())
+  name         String
+  email        String     @unique
+  passwordHash String
+  role         Role
+  createdAt    DateTime   @default(now())
+  approvals    Approval[]
+}
+
+model Customer {
+  id              String    @id @default(cuid())
+  name            String
+  accountId       String?
+  type            String?
+  csmName         String?
+  goLiveDate      DateTime?
+  currentStageKey String    @default("prep")
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  stageProgress StageProgress[]
+  steps         StepState[]
+  approvals     Approval[]
+  processMap    ProcessMapEntry[]
+  contacts      Contact[]
+  integrations  Integration[]
+  modules       ModuleItem[]
+  developments  Development[]
+  issues        Issue[]
+  knowledge     KnowledgeAsset[]
+  kpis          Kpi[]
+  meetings      Meeting[]
+  handover      Handover?
+  auditLogs     AuditLog[]
+}
+
+model StageProgress {
+  id          String      @id @default(cuid())
+  customerId  String
+  customer    Customer    @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  stageKey    String
+  status      StageStatus @default(not_started)
+  startedAt   DateTime?
+  completedAt DateTime?
+
+  @@unique([customerId, stageKey])
+}
+
+model StepState {
+  id         String          @id @default(cuid())
+  customerId String
+  customer   Customer        @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  stepKey    String
+  stageKey   String
+  status     StepStatusValue @default(pending)
+  note       String?
+  updatedAt  DateTime        @updatedAt
+
+  @@unique([customerId, stepKey])
+}
+
+model Approval {
+  id         String           @id @default(cuid())
+  customerId String
+  customer   Customer         @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  gateKey    String
+  approverId String?
+  approver   User?            @relation(fields: [approverId], references: [id])
+  decision   ApprovalDecision @default(approve)
+  comment    String?
+  createdAt  DateTime         @default(now())
+}
+
+model ProcessMapEntry {
+  id         String      @id @default(cuid())
+  customerId String
+  customer   Customer    @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  fieldKey   String
+  value      String?
+  status     EntryStatus @default(pending)
+  note       String?
+  updatedAt  DateTime    @updatedAt
+
+  @@unique([customerId, fieldKey])
+}
+
+model Contact {
+  id            String   @id @default(cuid())
+  customerId    String
+  customer      Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  name          String
+  role          String?
+  contact       String?
+  influenceNote String?
+  createdAt     DateTime @default(now())
+}
+
+model Integration {
+  id           String   @id @default(cuid())
+  customerId   String
+  customer     Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  name         String
+  type         String?
+  status       String?
+  testedInProd Boolean  @default(false)
+  createdAt    DateTime @default(now())
+}
+
+model ModuleItem {
+  id         String   @id @default(cuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  moduleKey  String
+  label      String?
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+}
+
+model Development {
+  id         String   @id @default(cuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  title      String
+  asanaUrl   String?
+  status     String?
+  estimate   String?
+  createdAt  DateTime @default(now())
+}
+
+model Issue {
+  id          String   @id @default(cuid())
+  customerId  String
+  customer    Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  description String
+  resolution  String?
+  frequency   String?
+  createdAt   DateTime @default(now())
+}
+
+model KnowledgeAsset {
+  id         String    @id @default(cuid())
+  customerId String
+  customer   Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  type       AssetType @default(GUIDE)
+  title      String?
+  url        String?
+  status     String?
+  createdAt  DateTime  @default(now())
+}
+
+model Kpi {
+  id            String    @id @default(cuid())
+  customerId    String
+  customer      Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  name          String
+  target        String?
+  baseline      String?
+  measuredValue String?
+  measuredAt    DateTime?
+  createdAt     DateTime  @default(now())
+}
+
+model Meeting {
+  id           String    @id @default(cuid())
+  customerId   String
+  customer     Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  type         String?
+  date         DateTime?
+  participants String?
+  recordingUrl String?
+  createdAt    DateTime  @default(now())
+}
+
+model Handover {
+  id                String    @id @default(cuid())
+  customerId        String    @unique
+  customer          Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  launchApproved    Boolean   @default(false)
+  clientIndependent Boolean   @default(false)
+  noOpenBlockers    Boolean   @default(false)
+  signoffByPm       Boolean   @default(false)
+  signoffBySupport  Boolean   @default(false)
+  signoffAt         DateTime?
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  actorId    String?
+  actorName  String?
+  action     String
+  entity     String?
+  detail     String?
+  createdAt  DateTime @default(now())
+}

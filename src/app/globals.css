@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f5f5f3;
+  --surface: #ffffff;
+  --foreground: #1a1a1a;
+  --muted: #6b7280;
+  --border: #e3e3dd;
+  --primary: #1d9e75;
+  --primary-dark: #178a64;
+  --red-bg: #fdecea;
+  --red-fg: #b02020;
+  --amber-bg: #fef3e2;
+  --amber-fg: #8a5000;
+  --green-bg: #e1f5ee;
+  --green-fg: #0f6e56;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-dark: var(--primary-dark);
+  --font-sans: var(--font-heebo), Arial, Helvetica, sans-serif;
+}
+
+html {
+  font-family: var(--font-heebo), Arial, Helvetica, sans-serif;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* status pills */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 10px;
+  border-radius: 99px;
+}
+.pill-red {
+  background: var(--red-bg);
+  color: var(--red-fg);
+}
+.pill-amber {
+  background: var(--amber-bg);
+  color: var(--amber-fg);
+}
+.pill-green {
+  background: var(--green-bg);
+  color: var(--green-fg);
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+  .bg-surface,
+  section {
+    border-color: #ccc !important;
+    box-shadow: none !important;
+  }
+}
